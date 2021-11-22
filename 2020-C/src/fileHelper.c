@@ -41,7 +41,7 @@ int *readFileAsIntArray(char* name, int* numLines){
   fclose(file);
   return lineArr;
 }
-  
+
 char **readFileAsCharArray(char* name, int* numLines){
   FILE *file = getFile(name);
   getLineCount(numLines, file);
