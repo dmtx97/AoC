@@ -8,10 +8,10 @@
 #define MAXCOUNT 5
 
 typedef struct{
-  char lowestOcurrence[2];
-  char highestOcurrence[2];
-  char charPolicy[1];
-  char password[20];
+  char lowestOcurrence[20];
+  char highestOcurrence[20];
+  char charPolicy[10];
+  char password[50];
 } PasswordPolicy;
 
 char* getMatch(char* src, char* end, char* result){
@@ -27,13 +27,21 @@ char* getMatch(char* src, char* end, char* result){
 }
 
 char** getPasswordPolicy(char* unparsedPolicy, regmatch_t* rm){
-  char** result = malloc(MAXCOUNT * sizeof(char*));
+  char** result = malloc((MAXCOUNT + 1) * sizeof(char*));
+  char* src = malloc(sizeof(char*) * 1024);
+  char* end = malloc(sizeof(char*) * 1024);
   for(int i = 1; i < MAXCOUNT; i++){
-    char* src = unparsedPolicy + rm[i].rm_so;
-    char* end = unparsedPolicy + rm[i].rm_so;
-    result[i] = (char*) malloc(sizeof(char));
+    src = unparsedPolicy + rm[i].rm_so;
+    // this is causing memory issues...
+    end = unparsedPolicy + rm[i].rm_eo;
     result[i] = getMatch(src, end, result[i]);
   }
+
+  /* PasswordPolicy policy; */
+  /* strcpy(policy.lowestOcurrence,result[1]); */
+  /* strcpy(policy.highestOcurrence,result[2]); */
+  /* strcpy(policy.charPolicy,result[3]); */
+  /* strcpy(policy.password,result[4]); */
 
   free(result);
   return result;
@@ -42,7 +50,7 @@ char** getPasswordPolicy(char* unparsedPolicy, regmatch_t* rm){
 
 int main(){
   int numLines   = 0;
-  char** content = readFileAsCharArray("2.txt", &numLines);
+  char** fileContent = readFileAsCharArray("2.txt", &numLines);
   regex_t rx;
   regmatch_t rm[MAXCOUNT];
 
@@ -52,13 +60,13 @@ int main(){
     fprintf(stderr, "Could not compilre regex\n");
   }
 
-  char** test = malloc(sizeof(char*) * numLines);
   for(int i = 0; i < 10; i++){
+    value = regexec(&rx, fileContent[i], MAXCOUNT, rm, 0);
+    /* char** res = getPasswordPolicy(fileContent[i], rm); */
+    char** pol = getPasswordPolicy(fileContent[i], rm);
 
-    test[i] = content[i];
-    value = regexec(&rx, test[i], MAXCOUNT, rm, 0);
-    char** res = getPasswordPolicy(test[i], rm);
-
-    printf(res[4]);
+    /* printf(res[4]); */
   }
+
+  regfree(&rx);
 }
